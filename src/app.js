@@ -9,9 +9,9 @@ const app = express();
 
 // 2️⃣ CORS
 app.use(cors({
-  origin: process.env.HOST,
-  credentials: true
+  origin: "*",   // allow all origins (no cookies needed)
 }));
+
 
 // 3️⃣ Logger
 app.use(morgan('tiny'));
