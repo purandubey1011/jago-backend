@@ -2,6 +2,8 @@ const { catchAsyncErrors } = require("../middlewares/catchAsyncErrors.js")
 const formSchema = require("../models/formSchema.js");
 const Booking = require("../models/BookingSchema.js");
 const { transporter } = require("../utils/Email.js"); // adjust the path if needed
+const Stripe = require("stripe");
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 // home page tasting 
 exports.homepage = catchAsyncErrors(async (req, res, next) => {
@@ -163,5 +165,40 @@ exports.getBookedSlots = catchAsyncErrors(async (req, res, next) => {
   } catch (err) {
     console.error("Get slots error:", err);
     return res.status(500).json({ error: "Server error while fetching slots." });
+  }
+});
+
+// ➡️ CREATE CHECKOUT SESSION
+exports.createCheckoutSession = catchAsyncErrors(async (req, res, next) => {
+  try {
+    const { amount, programName } = req.body;
+
+    if (!amount || !programName) {
+      return res.status(400).json({
+        error: "Program name and amount are required",
+      });
+    }
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      mode: "payment",
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",  // If you want INR → change to "inr"
+            product_data: { name: programName },
+            unit_amount: amount * 100, // Stripe wants amount in cents
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: "http://localhost:5173/success", // ← your frontend route
+      cancel_url: "http://localhost:5173/cancel",   // ← your frontend route
+    });
+
+    return res.json({ url: session.url });
+  } catch (err) {
+    console.error("Stripe session error:", err);
+    return res.status(500).json({ error: "Could not create checkout session" });
   }
 });
