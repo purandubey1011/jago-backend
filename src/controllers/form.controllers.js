@@ -192,8 +192,8 @@ exports.createCheckoutSession = catchAsyncErrors(async (req, res, next) => {
           quantity: 1,
         },
       ],
-      success_url: "http://localhost:5173/success", // ← your frontend route
-      cancel_url: "http://localhost:5173/cancel",   // ← your frontend route
+      success_url: "https://jagocoach.com/success", // ← your frontend route
+      cancel_url: "https://jagocoach.com/cancel",   // ← your frontend route
     });
 
     return res.json({ url: session.url });
